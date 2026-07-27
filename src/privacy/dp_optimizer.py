@@ -6,6 +6,10 @@ for FedNeRF-Privacy3D.
 """
 
 import torch
+from src.config import (
+    MAX_GRAD_NORM,
+    NOISE_MULTIPLIER,
+)
 
 
 class DPOptimizer:
@@ -19,8 +23,8 @@ class DPOptimizer:
     def __init__(
         self,
         optimizer,
-        max_grad_norm=1.0,
-        noise_multiplier=0.1,
+        max_grad_norm=MAX_GRAD_NORM,
+        noise_multiplier=NOISE_MULTIPLIER,
     ):
 
         self.optimizer = optimizer
@@ -28,6 +32,10 @@ class DPOptimizer:
         self.max_grad_norm = max_grad_norm
 
         self.noise_multiplier = noise_multiplier
+
+    @property
+    def param_groups(self):
+        return self.optimizer.param_groups
 
     def zero_grad(self):
 
@@ -62,3 +70,15 @@ class DPOptimizer:
             parameter.grad += noise
 
         self.optimizer.step()
+
+    def state_dict(self):
+        """
+        Returns optimizer state for checkpointing.
+        """
+        return self.optimizer.state_dict()
+
+    def load_state_dict(self, state_dict):
+        """
+        Restores optimizer state from a checkpoint.
+        """
+        self.optimizer.load_state_dict(state_dict)

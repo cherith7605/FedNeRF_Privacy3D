@@ -22,6 +22,7 @@ from src.core.checkpoint import CheckpointManager
 from src.core.validate import validate_model
 
 from src.utils.logger import Logger
+from src.evaluation.reports import ExperimentReporter
 
 
 def train_model(
@@ -47,6 +48,8 @@ def train_model(
     checkpoint = CheckpointManager()
 
     logger = Logger()
+
+    reporter = ExperimentReporter()
 
     print("=" * 60)
     print("FedNeRF Local Training")
@@ -107,6 +110,14 @@ def train_model(
             validation["psnr"],
         )
 
+        reporter.log_epoch(
+            epoch=epoch + 1,
+            train_loss=epoch_loss,
+            train_psnr=epoch_psnr,
+            val_loss=validation["loss"],
+            val_psnr=validation["psnr"],
+        )
+
         print()
 
         print(f"Epoch {epoch+1}/{epochs}")
@@ -123,6 +134,14 @@ def train_model(
             epoch + 1,
             epoch_loss,
         )
+
+    reporter.save_summary(
+        total_epochs=epochs,
+        final_train_loss=epoch_loss,
+        final_train_psnr=epoch_psnr,
+        final_val_loss=validation["loss"],
+        final_val_psnr=validation["psnr"],
+    )
 
     logger.close()
 
