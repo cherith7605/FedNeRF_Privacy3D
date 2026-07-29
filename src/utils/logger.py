@@ -24,6 +24,8 @@ class Logger:
         epoch,
         loss,
         psnr,
+        learning_rate=None,
+        epoch_time=None,
     ):
 
         self.writer.add_scalar(
@@ -35,6 +37,20 @@ class Logger:
         self.writer.add_scalar(
             "Train/PSNR",
             psnr,
+            epoch,
+        )
+        
+        if learning_rate is not None:
+            self.writer.add_scalar(
+            "Train/LearningRate",
+            learning_rate,
+            epoch,
+        )
+
+        if epoch_time is not None:
+            self.writer.add_scalar(
+            "Train/EpochTime",
+            epoch_time,
             epoch,
         )
 
