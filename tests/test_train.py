@@ -1,8 +1,9 @@
 from src.core.train import train_model
 
 trainer = train_model(
-    epochs=50,
-    batch_size=512,
+    epochs=100,
+    batch_size=2048,
+    batches_per_image=4,
 )
 
 print()
