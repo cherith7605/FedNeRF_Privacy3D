@@ -27,7 +27,7 @@ from src.utils.logger import Logger
 def train_model(
     epochs=100,
     batch_size=2048,
-    batches_per_image=4,
+    batches_per_image=8,
 ):
 
     device = "cuda" if torch.cuda.is_available() else "cpu"

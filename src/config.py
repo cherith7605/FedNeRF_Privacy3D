@@ -57,7 +57,7 @@ TEST_JSON = SCENE_PATH / "transforms_test.json"
 
 EPOCHS = 100
 
-BATCH_SIZE = 512
+BATCH_SIZE = 2048
 
 LEARNING_RATE = 5e-4
 
