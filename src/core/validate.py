@@ -51,6 +51,7 @@ def validate_model(
             points, depth = trainer.ray_sampler.sample_points(
                 ray_origins,
                 ray_directions,
+                perturb=False,
             )
 
             batch_size_actual = points.shape[0]

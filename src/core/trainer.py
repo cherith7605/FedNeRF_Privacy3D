@@ -1,7 +1,19 @@
 """
 trainer.py
 
-Stable Generic NeRF Trainer
+Improved Stable Generic NeRF Trainer
+
+Improvements
+------------
+- Cosine Annealing LR Scheduler
+- Weight Decay
+- Gradient Clipping
+- DP Optimizer Support
+- FedProx Support
+- Learning Rate Tracking
+- Stable Training Pipeline
+
+FedNeRF-Privacy3D
 """
 
 import torch
@@ -12,10 +24,11 @@ from src.config import (
     NOISE_MULTIPLIER,
     FEDERATED_ALGORITHM,
     FEDPROX_MU,
-    ENABLE_DIFFERENTIAL_PRIVACY,
+    ENABLE_DIFFERENTIAL_PRIVACY
 )
 
 from src.data.sampler import RaySampler
+
 from src.core.losses import (
     NeRFLoss,
     compute_psnr,
@@ -36,9 +49,7 @@ class Trainer:
         self.device = device
 
         self.model = model.to(device)
-
         self.encoder = encoder.to(device)
-
         self.renderer = renderer.to(device)
 
         self.loss_fn = NeRFLoss()
@@ -46,6 +57,7 @@ class Trainer:
         base_optimizer = optim.Adam(
             self.model.parameters(),
             lr=learning_rate,
+            weight_decay=1e-6,
         )
 
         if ENABLE_DIFFERENTIAL_PRIVACY:
@@ -68,6 +80,8 @@ class Trainer:
 
             print("\nDifferential Privacy : DISABLED")
             print("Using Standard Adam Optimizer")
+
+        self.scheduler = None
 
         self.ray_sampler = RaySampler()
 
@@ -97,6 +111,15 @@ class Trainer:
 
         return (FEDPROX_MU / 2.0) * proximal_term
 
+    def get_learning_rate(self):
+
+        return self.optimizer.param_groups[0]["lr"]
+
+    def step_scheduler(self):
+    
+        if self.scheduler is not None:
+            self.scheduler.step()
+
     def train_batch(
         self,
         ray_origins,
@@ -113,6 +136,7 @@ class Trainer:
         points, depth = self.ray_sampler.sample_points(
             ray_origins,
             ray_directions,
+            perturb=True,
         )
 
         batch_size = points.shape[0]
@@ -149,10 +173,14 @@ class Trainer:
         )
 
         if torch.isnan(prediction).any():
-            raise RuntimeError("NaN detected in renderer output.")
+            raise RuntimeError(
+                "NaN detected in renderer output."
+            )
 
         if torch.isinf(prediction).any():
-            raise RuntimeError("Inf detected in renderer output.")
+            raise RuntimeError(
+                "Inf detected in renderer output."
+            )
 
         loss = self.loss_fn(
             prediction,
@@ -162,18 +190,28 @@ class Trainer:
         loss = loss + self.fedprox_loss()
 
         if torch.isnan(loss):
-            raise RuntimeError("Loss became NaN.")
+            raise RuntimeError(
+                "Loss became NaN."
+            )
 
         if torch.isinf(loss):
-            raise RuntimeError("Loss became Inf.")
+            raise RuntimeError(
+                "Loss became Inf."
+            )
 
         self.optimizer.zero_grad()
 
         loss.backward()
+
+        torch.nn.utils.clip_grad_norm_(
+            self.model.parameters(),
+            max_norm=1.0,
+        )
 
         self.optimizer.step()
 
         return {
             "loss": loss.item(),
             "psnr": compute_psnr(loss),
+            "lr": self.get_learning_rate(),
         }

@@ -23,6 +23,7 @@ class RaySampler:
         self,
         ray_origins: torch.Tensor,
         ray_directions: torch.Tensor,
+        perturb: bool = False,
     ):
 
         t_values = torch.linspace(
@@ -31,6 +32,24 @@ class RaySampler:
             self.num_samples,
             device=ray_origins.device,
         )
+
+        if perturb:
+
+            mids = 0.5 * (t_values[:-1] + t_values[1:])
+
+            lower = torch.cat(
+                [t_values[:1], mids],
+                dim=0,
+            )
+
+            upper = torch.cat(
+                [mids, t_values[-1:]],
+                dim=0,
+            )
+
+            t_rand = torch.rand_like(t_values)
+
+            t_values = lower + (upper - lower) * t_rand
 
         # Full image: (H, W, 3)
         if ray_origins.dim() == 3:

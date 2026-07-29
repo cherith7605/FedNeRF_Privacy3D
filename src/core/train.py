@@ -1,12 +1,28 @@
 """
 train.py
 
-Main training loop for FedNeRF-Privacy3D.
+Improved Main Training Loop for FedNeRF-Privacy3D
+
+Features
+--------
+- Training History CSV
+- Best Model Saving
+- Latest Checkpoint Saving
+- Learning Rate Logging
+- Cosine LR Scheduler
+- Epoch Timing
+- TensorBoard Logging
+- Publication Ready
+
+FedNeRF-Privacy3D
 """
 
+import csv
 import random
-import torch
+import time
+from pathlib import Path
 
+import torch
 from tqdm import tqdm
 
 from src.data.dataset import BlenderDataset
@@ -44,16 +60,44 @@ def train_model(
         renderer=VolumeRenderer(),
         device=device,
     )
+    from torch.optim.lr_scheduler import CosineAnnealingLR
+
+    trainer.scheduler = CosineAnnealingLR(
+        trainer.optimizer,
+        T_max=epochs,
+        eta_min=1e-6,
+    )
 
     checkpoint = CheckpointManager()
 
     logger = Logger()
+
+    results_dir = Path("outputs/results")
+    results_dir.mkdir(parents=True, exist_ok=True)
+
+    history_csv = results_dir / "training_history.csv"
+
+    with open(history_csv, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow([
+            "Epoch",
+            "Train Loss",
+            "Train PSNR",
+            "Validation Loss",
+            "Validation PSNR",
+            "Learning Rate",
+            "Epoch Time (s)"
+        ])
+
+    best_psnr = -1.0
 
     print("=" * 60)
     print("FedNeRF Local Training")
     print("=" * 60)
 
     for epoch in range(epochs):
+
+        start_time = time.time()
 
         epoch_loss = 0.0
         epoch_psnr = 0.0
@@ -70,7 +114,6 @@ def train_model(
 
         for image_index in progress:
 
-            # Train on multiple random ray batches from the same image
             for _ in range(batches_per_image):
 
                 batch = sampler.sample_batch(
@@ -91,6 +134,7 @@ def train_model(
                 progress.set_postfix(
                     loss=f"{result['loss']:.4f}",
                     psnr=f"{result['psnr']:.2f}",
+                    lr=f"{result['lr']:.2e}",
                 )
 
         epoch_loss /= total_batches
@@ -101,10 +145,16 @@ def train_model(
             batch_size=batch_size,
         )
 
+        trainer.step_scheduler()
+
+        current_lr = trainer.get_learning_rate()
+
         logger.log_train(
             epoch + 1,
             epoch_loss,
             epoch_psnr,
+            learning_rate=current_lr,
+            epoch_time=epoch_time,
         )
 
         logger.log_validation(
@@ -113,7 +163,46 @@ def train_model(
             validation["psnr"],
         )
 
+        epoch_time = time.time() - start_time
+
+        with open(history_csv, "a", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow([
+                epoch + 1,
+                epoch_loss,
+                epoch_psnr,
+                validation["loss"],
+                validation["psnr"],
+                current_lr,
+                epoch_time,
+            ])
+
+        checkpoint.save(
+            trainer.model,
+            trainer.optimizer,
+            epoch=epoch + 1,
+            loss=validation["loss"],
+            filename="best_model.pth",
+            scheduler=trainer.scheduler,
+            train_psnr=epoch_psnr,
+            val_psnr=validation["psnr"],
+            learning_rate=current_lr,
+        )
+
+        if validation["psnr"] > best_psnr:
+
+            best_psnr = validation["psnr"]
+
+            checkpoint.save(
+                trainer.model,
+                trainer.optimizer,
+                epoch + 1,
+                validation["loss"],
+                filename="best_model.pth",
+            )
+
         print()
+
         print(f"Epoch {epoch + 1}/{epochs}")
 
         print(f"Train Loss      : {epoch_loss:.6f}")
@@ -122,16 +211,17 @@ def train_model(
         print(f"Validation Loss : {validation['loss']:.6f}")
         print(f"Validation PSNR : {validation['psnr']:.2f}")
 
-        checkpoint.save(
-            trainer.model,
-            trainer.optimizer,
-            epoch + 1,
-            epoch_loss,
-        )
+        print(f"Learning Rate   : {current_lr:.2e}")
+        print(f"Epoch Time      : {epoch_time:.2f} sec")
 
     logger.close()
 
     print()
-    print("Training Finished!")
+    print("=" * 60)
+    print("Training Finished")
+    print("=" * 60)
+    print(f"Best Validation PSNR : {best_psnr:.2f} dB")
+    print(f"Training History     : {history_csv}")
+    print()
 
     return trainer
