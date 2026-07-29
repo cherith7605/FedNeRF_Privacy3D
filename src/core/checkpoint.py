@@ -22,6 +22,10 @@ class CheckpointManager:
         epoch,
         loss,
         filename="latest.pth",
+        scheduler=None,
+        train_psnr=None,
+        val_psnr=None,
+        learning_rate=None,
     ):
 
         checkpoint = {
@@ -30,6 +34,18 @@ class CheckpointManager:
             "model_state_dict": model.state_dict(),
             "optimizer_state_dict": optimizer.state_dict(),
         }
+
+        if scheduler is not None:
+            checkpoint["scheduler_state_dict"] = scheduler.state_dict()
+
+        if train_psnr is not None:
+            checkpoint["train_psnr"] = train_psnr
+
+        if val_psnr is not None:
+            checkpoint["val_psnr"] = val_psnr
+
+        if learning_rate is not None:
+            checkpoint["learning_rate"] = learning_rate
 
         path = self.checkpoint_dir / filename
 
