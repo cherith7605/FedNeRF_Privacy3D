@@ -55,7 +55,7 @@ TEST_JSON = SCENE_PATH / "transforms_test.json"
 # Training
 # ==========================================================
 
-EPOCHS = 5
+EPOCHS = 100
 
 BATCH_SIZE = 512
 
