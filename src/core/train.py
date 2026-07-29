@@ -149,6 +149,8 @@ def train_model(
 
         current_lr = trainer.get_learning_rate()
 
+        epoch_time = time.time() - start_time
+
         logger.log_train(
             epoch + 1,
             epoch_loss,
@@ -162,8 +164,6 @@ def train_model(
             validation["loss"],
             validation["psnr"],
         )
-
-        epoch_time = time.time() - start_time
 
         with open(history_csv, "a", newline="") as f:
             writer = csv.writer(f)
