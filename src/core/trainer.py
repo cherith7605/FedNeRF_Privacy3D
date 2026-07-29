@@ -12,6 +12,7 @@ from src.config import (
     NOISE_MULTIPLIER,
     FEDERATED_ALGORITHM,
     FEDPROX_MU,
+    ENABLE_DIFFERENTIAL_PRIVACY,
 )
 
 from src.data.sampler import RaySampler
@@ -42,28 +43,37 @@ class Trainer:
 
         self.loss_fn = NeRFLoss()
 
-        from src.privacy.dp_optimizer import DPOptimizer
-
         base_optimizer = optim.Adam(
             self.model.parameters(),
             lr=learning_rate,
         )
 
-        self.optimizer = DPOptimizer(
-            base_optimizer,
-            max_grad_norm=MAX_GRAD_NORM,
-            noise_multiplier=NOISE_MULTIPLIER,
-        )
+        if ENABLE_DIFFERENTIAL_PRIVACY:
+
+            from src.privacy.dp_optimizer import DPOptimizer
+
+            self.optimizer = DPOptimizer(
+                base_optimizer,
+                max_grad_norm=MAX_GRAD_NORM,
+                noise_multiplier=NOISE_MULTIPLIER,
+            )
+
+            print("\nDifferential Privacy : ENABLED")
+            print(f"Noise Multiplier     : {NOISE_MULTIPLIER}")
+            print(f"Max Grad Norm        : {MAX_GRAD_NORM}")
+
+        else:
+
+            self.optimizer = base_optimizer
+
+            print("\nDifferential Privacy : DISABLED")
+            print("Using Standard Adam Optimizer")
 
         self.ray_sampler = RaySampler()
 
         self.set_global_parameters()
 
     def set_global_parameters(self):
-        """
-        Store a copy of the global model parameters.
-        Used by FedProx.
-        """
 
         self.global_parameters = [
             parameter.detach().clone()
@@ -71,11 +81,6 @@ class Trainer:
         ]
 
     def fedprox_loss(self):
-        """
-        Compute the FedProx proximal regularization term.
-
-        Returns zero when using FedAvg.
-        """
 
         if FEDERATED_ALGORITHM.lower() != "fedprox":
             return 0.0
@@ -153,6 +158,8 @@ class Trainer:
             prediction,
             target_rgb,
         )
+
+        loss = loss + self.fedprox_loss()
 
         if torch.isnan(loss):
             raise RuntimeError("Loss became NaN.")
