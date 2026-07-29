@@ -129,7 +129,7 @@ FEDPROX_MU = 0.01
 # Privacy
 # ==========================================================
 
-ENABLE_DIFFERENTIAL_PRIVACY = True
+ENABLE_DIFFERENTIAL_PRIVACY = False
 
 ENABLE_SECURE_AGGREGATION = False
 
