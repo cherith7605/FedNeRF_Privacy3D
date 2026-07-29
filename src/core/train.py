@@ -22,12 +22,12 @@ from src.core.checkpoint import CheckpointManager
 from src.core.validate import validate_model
 
 from src.utils.logger import Logger
-from src.evaluation.reports import ExperimentReporter
 
 
 def train_model(
-    epochs=5,
-    batch_size=1024,
+    epochs=100,
+    batch_size=2048,
+    batches_per_image=4,
 ):
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -49,8 +49,6 @@ def train_model(
 
     logger = Logger()
 
-    reporter = ExperimentReporter()
-
     print("=" * 60)
     print("FedNeRF Local Training")
     print("=" * 60)
@@ -59,39 +57,44 @@ def train_model(
 
         epoch_loss = 0.0
         epoch_psnr = 0.0
+        total_batches = 0
 
         indices = list(range(len(dataset)))
         random.shuffle(indices)
 
         progress = tqdm(
             indices,
-            desc=f"Epoch {epoch+1}/{epochs}",
+            desc=f"Epoch {epoch + 1}/{epochs}",
             leave=True,
         )
 
         for image_index in progress:
 
-            batch = sampler.sample_batch(
-                image_index=image_index,
-                batch_size=batch_size,
-            )
+            # Train on multiple random ray batches from the same image
+            for _ in range(batches_per_image):
 
-            result = trainer.train_batch(
-                batch["origin"],
-                batch["direction"],
-                batch["rgb"],
-            )
+                batch = sampler.sample_batch(
+                    image_index=image_index,
+                    batch_size=batch_size,
+                )
 
-            epoch_loss += result["loss"]
-            epoch_psnr += result["psnr"]
+                result = trainer.train_batch(
+                    batch["origin"],
+                    batch["direction"],
+                    batch["rgb"],
+                )
 
-            progress.set_postfix(
-                loss=f"{result['loss']:.4f}",
-                psnr=f"{result['psnr']:.2f}",
-            )
+                epoch_loss += result["loss"]
+                epoch_psnr += result["psnr"]
+                total_batches += 1
 
-        epoch_loss /= len(dataset)
-        epoch_psnr /= len(dataset)
+                progress.set_postfix(
+                    loss=f"{result['loss']:.4f}",
+                    psnr=f"{result['psnr']:.2f}",
+                )
+
+        epoch_loss /= total_batches
+        epoch_psnr /= total_batches
 
         validation = validate_model(
             trainer,
@@ -110,17 +113,8 @@ def train_model(
             validation["psnr"],
         )
 
-        reporter.log_epoch(
-            epoch=epoch + 1,
-            train_loss=epoch_loss,
-            train_psnr=epoch_psnr,
-            val_loss=validation["loss"],
-            val_psnr=validation["psnr"],
-        )
-
         print()
-
-        print(f"Epoch {epoch+1}/{epochs}")
+        print(f"Epoch {epoch + 1}/{epochs}")
 
         print(f"Train Loss      : {epoch_loss:.6f}")
         print(f"Train PSNR      : {epoch_psnr:.2f}")
@@ -135,18 +129,9 @@ def train_model(
             epoch_loss,
         )
 
-    reporter.save_summary(
-        total_epochs=epochs,
-        final_train_loss=epoch_loss,
-        final_train_psnr=epoch_psnr,
-        final_val_loss=validation["loss"],
-        final_val_psnr=validation["psnr"],
-    )
-
     logger.close()
 
     print()
-
     print("Training Finished!")
 
     return trainer

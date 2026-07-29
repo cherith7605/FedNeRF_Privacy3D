@@ -47,7 +47,7 @@ FedNeRF_Privacy3D/
 
 ## Current Progress
 
-- [x] Module 1 – Environment Setup
+- [ ] Module 1 – Environment Setup
 - [ ] Module 2 – Dataset Management
 - [ ] Module 3 – Dataset Loader
 - [ ] Module 4 – Camera Mathematics

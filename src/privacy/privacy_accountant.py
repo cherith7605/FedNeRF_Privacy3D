@@ -7,7 +7,12 @@ FedNeRF-Privacy3D.
 
 from pathlib import Path
 import math
-
+from src.config import (
+    ENABLE_DIFFERENTIAL_PRIVACY,
+    MAX_GRAD_NORM,
+    NOISE_MULTIPLIER,
+    DELTA,
+)
 
 class PrivacyAccountant:
     """
@@ -20,10 +25,10 @@ class PrivacyAccountant:
 
     def __init__(
         self,
-        dp_enabled=True,
-        noise_multiplier=0.05,
-        max_grad_norm=1.0,
-        delta=1e-5,
+        dp_enabled=ENABLE_DIFFERENTIAL_PRIVACY,
+        noise_multiplier=NOISE_MULTIPLIER,
+        max_grad_norm=MAX_GRAD_NORM,
+        delta=DELTA,
     ):
 
         self.dp_enabled = dp_enabled

@@ -34,7 +34,6 @@ if torch.cuda.is_available():
     print("GPU Name    :", torch.cuda.get_device_name(0))
 else:
     print("GPU         : Not available (Expected for local development)")
-    print("             We will use Google Colab GPU for training.")
 
 print("=" * 70)
 print("Environment Ready!")
