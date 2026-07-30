@@ -73,8 +73,23 @@ class CheckpointManager:
         if not state_dict:
             raise RuntimeError(f"Checkpoint at {path} is missing model_state_dict")
 
+        model_state = model.state_dict()
+        filtered_state_dict = {}
+        skipped = []
+
+        for key, value in state_dict.items():
+            if key not in model_state:
+                skipped.append((key, "missing"))
+                continue
+
+            if model_state[key].shape != value.shape:
+                skipped.append((key, f"shape:{tuple(value.shape)}->{tuple(model_state[key].shape)}"))
+                continue
+
+            filtered_state_dict[key] = value
+
         incompatible = model.load_state_dict(
-            state_dict,
+            filtered_state_dict,
             strict=False,
         )
 
@@ -86,9 +101,10 @@ class CheckpointManager:
             except Exception:
                 pass
 
-        if incompatible.missing_keys or incompatible.unexpected_keys:
+        if skipped or incompatible.missing_keys or incompatible.unexpected_keys:
             print(
                 "Checkpoint load warning: "
+                f"skipped={skipped}, "
                 f"missing={incompatible.missing_keys}, "
                 f"unexpected={incompatible.unexpected_keys}"
             )

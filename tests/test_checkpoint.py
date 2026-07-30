@@ -31,6 +31,32 @@ def test_checkpoint_roundtrip():
     assert checkpoint["loss"] == 0.123
 
 
+def test_checkpoint_load_skips_shape_mismatches():
+    source_model = TinyNeRF(hidden_dim=256)
+    target_model = TinyNeRF(hidden_dim=128)
+
+    optimizer = optim.Adam(source_model.parameters(), lr=5e-4)
+    manager = CheckpointManager(checkpoint_dir="temp_checkpoints")
+
+    manager.save(
+        model=source_model,
+        optimizer=optimizer,
+        epoch=3,
+        loss=0.456,
+        filename="shape_mismatch.pth",
+    )
+
+    checkpoint = manager.load(
+        target_model,
+        optimizer=None,
+        filename="shape_mismatch.pth",
+    )
+
+    assert checkpoint["epoch"] == 3
+    assert checkpoint["loss"] == 0.456
+
+
 if __name__ == "__main__":
     test_checkpoint_roundtrip()
+    test_checkpoint_load_skips_shape_mismatches()
     print("Checkpoint test passed")
