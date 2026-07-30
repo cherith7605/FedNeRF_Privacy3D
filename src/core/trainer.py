@@ -27,6 +27,7 @@ from src.config import (
     ENABLE_DIFFERENTIAL_PRIVACY,
     ENABLE_HIERARCHICAL_SAMPLING,
     NUM_FINE_SAMPLES,
+    LEARNING_RATE,
 )
 
 from src.data.sampler import RaySampler
@@ -45,7 +46,7 @@ class Trainer:
         model,
         encoder,
         renderer,
-        learning_rate=5e-4,
+        learning_rate=LEARNING_RATE,
         device="cpu",
     ):
 
