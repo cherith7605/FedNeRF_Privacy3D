@@ -3,47 +3,34 @@ import torch.optim as optim
 from src.models.tiny_nerf import TinyNeRF
 from src.core.checkpoint import CheckpointManager
 
-model = TinyNeRF()
 
-optimizer = optim.Adam(
-    model.parameters(),
-    lr=5e-4,
-)
+def test_checkpoint_roundtrip():
+    model = TinyNeRF()
 
-manager = CheckpointManager()
+    optimizer = optim.Adam(
+        model.parameters(),
+        lr=5e-4,
+    )
 
-path = manager.save(
-    model=model,
-    optimizer=optimizer,
-    epoch=5,
-    loss=0.123,
-)
+    manager = CheckpointManager(checkpoint_dir="temp_checkpoints")
 
-print("=" * 60)
-print("Checkpoint Test")
-print("=" * 60)
+    path = manager.save(
+        model=model,
+        optimizer=optimizer,
+        epoch=5,
+        loss=0.123,
+    )
 
-print()
+    checkpoint = manager.load(
+        model,
+        optimizer,
+        filename=path.name,
+    )
 
-print("Saved To")
+    assert checkpoint["epoch"] == 5
+    assert checkpoint["loss"] == 0.123
 
-print(path)
 
-checkpoint = manager.load(
-    model,
-    optimizer,
-)
-
-print()
-
-print("Epoch")
-
-print(checkpoint["epoch"])
-
-print()
-
-print("Loss")
-
-print(checkpoint["loss"])
-
-print("=" * 60)
+if __name__ == "__main__":
+    test_checkpoint_roundtrip()
+    print("Checkpoint test passed")

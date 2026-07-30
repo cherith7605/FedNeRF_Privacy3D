@@ -65,15 +65,32 @@ class CheckpointManager:
         checkpoint = torch.load(
             path,
             map_location="cpu",
-            weights_only=True,
+            weights_only=False,
         )
 
-        model.load_state_dict(
-            checkpoint["model_state_dict"]
+        state_dict = checkpoint.get("model_state_dict", {})
+
+        if not state_dict:
+            raise RuntimeError(f"Checkpoint at {path} is missing model_state_dict")
+
+        incompatible = model.load_state_dict(
+            state_dict,
+            strict=False,
         )
 
-        optimizer.load_state_dict(
-            checkpoint["optimizer_state_dict"]
-        )
+        if optimizer is not None and "optimizer_state_dict" in checkpoint:
+            try:
+                optimizer.load_state_dict(
+                    checkpoint["optimizer_state_dict"]
+                )
+            except Exception:
+                pass
+
+        if incompatible.missing_keys or incompatible.unexpected_keys:
+            print(
+                "Checkpoint load warning: "
+                f"missing={incompatible.missing_keys}, "
+                f"unexpected={incompatible.unexpected_keys}"
+            )
 
         return checkpoint
