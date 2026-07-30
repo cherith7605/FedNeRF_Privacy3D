@@ -1,0 +1,38 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{url}
+
+\title{FedNeRF-Privacy3D: Privacy-Preserving Federated Neural Radiance Fields for 3D Scene Reconstruction}
+
+\author{
+\IEEEauthorblockN{Your Name}
+\IEEEauthorblockA{Department Name\\Institution Name\\Email: your.email@example.com}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper presents FedNeRF-Privacy3D, a federated learning framework for privacy-preserving 3D scene reconstruction using Neural Radiance Fields. The system trains local NeRF models on distributed clients and aggregates them without sharing raw visual data. Differential privacy is applied during local updates to reduce information leakage. Experimental results on a synthetic Blender-style scene demonstrate that the method achieves competitive reconstruction quality while preserving privacy at a manageable computational cost.
+\end{abstract}
+
+\section{Introduction}
+Federated learning has emerged as a promising paradigm for collaborative training without centralizing sensitive data. In 3D vision, Neural Radiance Fields have shown strong performance for view synthesis and scene reconstruction. However, training NeRF models typically requires access to large amounts of image data, which may be sensitive or distributed across devices. FedNeRF-Privacy3D addresses this challenge by training local NeRF models on distributed clients and sharing only privacy-preserving updates.
+
+\section{Method}
+We use a federated training setup in which each client trains a local Tiny-NeRF model on its own data. Following local optimization, the server aggregates the model updates using Federated Averaging. To limit privacy leakage, differential privacy is applied through gradient clipping and Gaussian noise injection. The global model is then used for novel view synthesis and 3D reconstruction.
+
+\section{Experimental Setup}
+We evaluate the framework on a Blender-style synthetic scene using standard NeRF metrics, including PSNR, SSIM, and LPIPS. The experiments are run on a CPU-only environment for reproducibility and can be transferred to a college GPU for larger-scale runs. The reported results in this template are placeholders that should be updated with the final experimental numbers.
+
+\section{Results}
+The current implementation reports a PSNR of 17.53 dB, SSIM of 0.651, and LPIPS of 0.3755. These values can be replaced with the final values obtained from the GPU run.
+
+\section{Conclusion}
+FedNeRF-Privacy3D demonstrates a practical path toward privacy-preserving 3D scene reconstruction using federated learning and differential privacy. The framework is modular, research-friendly, and suitable for extension to larger scenes and stronger privacy budgets.
+
+\end{document}

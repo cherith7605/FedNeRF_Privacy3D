@@ -1,0 +1,10 @@
+============================================================
+FedNeRF-Privacy3D Privacy Report
+============================================================
+DP Enabled         : True
+Noise Multiplier   : 1.0
+Gradient Clip Norm : 1.0
+Delta              : 1e-05
+Training Steps     : 1000
+Estimated Epsilon  : 31.6228
+============================================================

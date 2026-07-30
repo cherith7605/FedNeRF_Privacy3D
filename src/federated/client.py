@@ -25,6 +25,7 @@ class FedNeRFClient(fl.client.NumPyClient):
     def __init__(self):
 
         self.local_trainer = LocalTrainer()
+        self.local_trainer.client_id = 0
 
     def get_parameters(self, config):
 

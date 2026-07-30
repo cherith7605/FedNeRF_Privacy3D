@@ -36,6 +36,7 @@ from src.rendering.volume_rendering import VolumeRenderer
 from src.core.trainer import Trainer
 from src.core.checkpoint import CheckpointManager
 from src.core.validate import validate_model
+from src.evaluation.result_generator import ResultGenerator
 
 from src.utils.logger import Logger
 
@@ -44,6 +45,7 @@ def train_model(
     epochs=100,
     batch_size=2048,
     batches_per_image=8,
+    max_batches=None,
 ):
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -73,6 +75,9 @@ def train_model(
     logger = Logger()
 
     results_dir = Path("outputs/results")
+    results_dir.mkdir(parents=True, exist_ok=True)
+
+    result_generator = ResultGenerator()
     results_dir.mkdir(parents=True, exist_ok=True)
 
     history_csv = results_dir / "training_history.csv"
@@ -131,11 +136,17 @@ def train_model(
                 epoch_psnr += result["psnr"]
                 total_batches += 1
 
+                if max_batches is not None and total_batches >= max_batches:
+                    break
+
                 progress.set_postfix(
                     loss=f"{result['loss']:.4f}",
                     psnr=f"{result['psnr']:.2f}",
                     lr=f"{result['lr']:.2e}",
                 )
+
+            if max_batches is not None and total_batches >= max_batches:
+                break
 
         epoch_loss /= total_batches
         epoch_psnr /= total_batches
@@ -223,5 +234,8 @@ def train_model(
     print(f"Best Validation PSNR : {best_psnr:.2f} dB")
     print(f"Training History     : {history_csv}")
     print()
+
+    evaluation_path = result_generator.evaluate_dataset()
+    print(f"Evaluation Metrics   : {evaluation_path}")
 
     return trainer

@@ -1,41 +1,25 @@
-"""
-test_dp_optimizer.py
-"""
+"""Regression tests for the differential privacy optimizer."""
 
 import torch
 
 from src.models.tiny_nerf import TinyNeRF
 from src.privacy.dp_optimizer import DPOptimizer
 
-print("=" * 60)
-print("Differential Privacy Optimizer Test")
-print("=" * 60)
 
-model = TinyNeRF()
-
-optimizer = DPOptimizer(
-    torch.optim.Adam(
-        model.parameters(),
-        lr=1e-3,
+def test_dp_optimizer_runs():
+    torch.manual_seed(0)
+    model = TinyNeRF()
+    optimizer = DPOptimizer(
+        torch.optim.Adam(
+            model.parameters(),
+            lr=1e-3,
+        )
     )
-)
 
-loss = 0.0
+    loss = sum(parameter.mean() for parameter in model.parameters())
 
-for parameter in model.parameters():
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
 
-    loss = loss + parameter.mean()
-
-optimizer.zero_grad()
-
-loss.backward()
-
-optimizer.step()
-
-print()
-
-print("DP Optimizer Executed Successfully")
-
-print()
-
-print("=" * 60)
+    assert optimizer.optimizer is not None

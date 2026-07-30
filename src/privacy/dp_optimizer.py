@@ -12,13 +12,8 @@ from src.config import (
 )
 
 
-class DPOptimizer:
-    """
-    Implements Differential Privacy by
-
-    1. Gradient clipping
-    2. Gaussian noise addition
-    """
+class DPOptimizer(torch.optim.Optimizer):
+    """Wraps an optimizer and adds gradient clipping plus Gaussian DP noise."""
 
     def __init__(
         self,
@@ -26,22 +21,29 @@ class DPOptimizer:
         max_grad_norm=MAX_GRAD_NORM,
         noise_multiplier=NOISE_MULTIPLIER,
     ):
+        if not isinstance(optimizer, torch.optim.Optimizer):
+            raise TypeError("DPOptimizer requires a torch.optim.Optimizer instance")
 
         self.optimizer = optimizer
-
         self.max_grad_norm = max_grad_norm
-
         self.noise_multiplier = noise_multiplier
 
+        defaults = dict(optimizer.defaults)
+        self.param_groups = optimizer.param_groups
+        super().__init__(self.param_groups, defaults)
+
     @property
-    def param_groups(self):
+    def wrapped_param_groups(self):
         return self.optimizer.param_groups
 
-    def zero_grad(self):
+    def zero_grad(self, set_to_none=False):
+        self.optimizer.zero_grad(set_to_none=set_to_none)
 
-        self.optimizer.zero_grad()
-
-    def step(self):
+    def step(self, closure=None):
+        if closure is not None:
+            loss = closure()
+        else:
+            loss = None
 
         parameters = []
 
@@ -53,23 +55,26 @@ class DPOptimizer:
 
                     parameters.append(parameter)
 
+        if not parameters:
+            self.optimizer.step()
+            return
+
         torch.nn.utils.clip_grad_norm_(
             parameters,
             self.max_grad_norm,
         )
 
         for parameter in parameters:
-
             noise = torch.normal(
                 mean=0.0,
                 std=self.noise_multiplier,
                 size=parameter.grad.shape,
                 device=parameter.grad.device,
             )
-
             parameter.grad += noise
 
         self.optimizer.step()
+        return loss
 
     def state_dict(self):
         """

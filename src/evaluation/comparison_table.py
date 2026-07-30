@@ -1,8 +1,14 @@
 """
 comparison_table.py
 
-Generates comparison tables for IEEE papers.
+Research-grade comparison table generator for IEEE papers.
+
+Generates:
+    - comparison_table.csv
+    - comparison_table.tex
 """
+
+from pathlib import Path
 
 import pandas as pd
 
@@ -13,53 +19,77 @@ class ComparisonTable:
 
     def __init__(self):
 
-        evaluation = pd.read_csv(
-            RESULTS_PATH / "evaluation_summary.csv"
-        )
+        self.summary_file = RESULTS_PATH / "evaluation_summary.csv"
 
-        self.psnr = float(
-            evaluation.loc[evaluation["Metric"] == "Average PSNR", "Value"].iloc[0]
-        )
+        if not self.summary_file.exists():
+            raise FileNotFoundError(
+                f"Evaluation summary not found:\n{self.summary_file}"
+            )
 
-        self.ssim = float(
-            evaluation.loc[evaluation["Metric"] == "Average SSIM", "Value"].iloc[0]
-        )
+        evaluation = pd.read_csv(self.summary_file)
 
-        self.lpips = float(
-            evaluation.loc[evaluation["Metric"] == "Average LPIPS", "Value"].iloc[0]
-        )
+        self.metrics = {
+            "PSNR": self._get_metric(evaluation, "Average PSNR"),
+            "SSIM": self._get_metric(evaluation, "Average SSIM"),
+            "LPIPS": self._get_metric(evaluation, "Average LPIPS"),
+        }
 
-    # ---------------------------------------------------------
+    # ==========================================================
+    # Helper
+    # ==========================================================
+
+    def _get_metric(self, dataframe, metric_name):
+
+        row = dataframe.loc[
+            dataframe["Metric"] == metric_name,
+            "Value",
+        ]
+
+        if row.empty:
+            return None
+
+        return float(row.iloc[0])
+
+    # ==========================================================
+    # Build Comparison Table
+    # ==========================================================
+
+    def build_dataframe(self):
+
+        experiments = [
+
+            {
+                "Method": "Baseline 1",
+                "PSNR": None,
+                "SSIM": None,
+                "LPIPS": None,
+            },
+
+            {
+                "Method": "Baseline 2",
+                "PSNR": None,
+                "SSIM": None,
+                "LPIPS": None,
+            },
+
+            {
+                "Method": "FedNeRF-Privacy3D",
+                "PSNR": self.metrics["PSNR"],
+                "SSIM": self.metrics["SSIM"],
+                "LPIPS": self.metrics["LPIPS"],
+            },
+
+        ]
+
+        return pd.DataFrame(experiments)
+
+    # ==========================================================
+    # CSV
+    # ==========================================================
 
     def generate_csv(self):
 
-        df = pd.DataFrame({
-
-            "Method": [
-                "Baseline 1",
-                "Baseline 2",
-                "FedNeRF-Privacy3D",
-            ],
-
-            "PSNR": [
-                "-",
-                "-",
-                round(self.psnr, 4),
-            ],
-
-            "SSIM": [
-                "-",
-                "-",
-                round(self.ssim, 4),
-            ],
-
-            "LPIPS": [
-                "-",
-                "-",
-                round(self.lpips, 4),
-            ],
-
-        })
+        df = self.build_dataframe()
 
         df.to_csv(
             RESULTS_PATH / "comparison_table.csv",
@@ -68,52 +98,119 @@ class ComparisonTable:
 
         return df
 
-    # ---------------------------------------------------------
+    # ==========================================================
+    # Markdown
+    # ==========================================================
+
+    def generate_markdown(self):
+
+        df = self.build_dataframe()
+
+        try:
+            markdown = df.to_markdown(
+                index=False,
+                floatfmt=".4f",
+            )
+        except ImportError:
+            markdown = df.to_string(index=False)
+
+
+        with open(
+            RESULTS_PATH / "comparison_table.md",
+            "w",
+            encoding="utf-8",
+        ) as file:
+
+            file.write(markdown)
+
+    # ==========================================================
+    # LaTeX
+    # ==========================================================
 
     def generate_latex(self):
 
-        latex = f"""
-\\begin{{table}}[ht]
-\\centering
-\\caption{{Comparison with Baseline Methods}}
-\\label{{tab:comparison}}
+        df = self.build_dataframe()
 
-\\begin{{tabular}}{{lccc}}
+        rows = ""
 
-\\hline
+        for _, row in df.iterrows():
 
-Method & PSNR $\\uparrow$ & SSIM $\\uparrow$ & LPIPS $\\downarrow$\\\\
+            psnr = (
+                "-"
+                if pd.isna(row["PSNR"])
+                else f"{row['PSNR']:.4f}"
+            )
 
-\\hline
+            ssim = (
+                "-"
+                if pd.isna(row["SSIM"])
+                else f"{row['SSIM']:.4f}"
+            )
 
-Baseline 1 & - & - & -\\\\
+            lpips = (
+                "-"
+                if pd.isna(row["LPIPS"])
+                else f"{row['LPIPS']:.4f}"
+            )
 
-Baseline 2 & - & - & -\\\\
+            rows += (
+                f"{row['Method']} & "
+                f"{psnr} & "
+                f"{ssim} & "
+                f"{lpips}\\\\\n"
+            )
 
-FedNeRF-Privacy3D & {self.psnr:.4f} & {self.ssim:.4f} & {self.lpips:.4f}\\\\
+        latex = rf"""
+\begin{{table}}[ht]
 
-\\hline
+\centering
 
-\\end{{tabular}}
+\caption{{Comparison with Baseline Methods}}
 
-\\end{{table}}
+\label{{tab:comparison}}
+
+\begin{{tabular}}{{lccc}}
+
+\hline
+
+Method &
+PSNR $\uparrow$ &
+SSIM $\uparrow$ &
+LPIPS $\downarrow$\\
+
+\hline
+
+{rows}
+
+\hline
+
+\end{{tabular}}
+
+\end{{table}}
 """
 
         with open(
             RESULTS_PATH / "comparison_table.tex",
             "w",
-        ) as f:
-            f.write(latex)
+            encoding="utf-8",
+        ) as file:
 
-    # ---------------------------------------------------------
+            file.write(latex.strip())
+
+    # ==========================================================
+    # Generate Everything
+    # ==========================================================
 
     def generate_all(self):
 
         self.generate_csv()
 
+        self.generate_markdown()
+
         self.generate_latex()
 
+        print()
         print("=" * 60)
-        print("Comparison Table Generated Successfully")
-        print(RESULTS_PATH)
+        print("Comparison Table Generation Complete")
+        print(f"Saved to: {RESULTS_PATH}")
         print("=" * 60)

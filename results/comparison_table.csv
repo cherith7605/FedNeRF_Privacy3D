@@ -1,0 +1,4 @@
+Method,PSNR,SSIM,LPIPS
+Baseline 1,,,
+Baseline 2,,,
+FedNeRF-Privacy3D,17.5321,0.651,0.3755

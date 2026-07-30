@@ -1,0 +1,12 @@
+{
+    "project": "FedNeRF-Privacy3D",
+    "timestamp": "2026-07-30 20:31:12",
+    "python_version": "3.11.9",
+    "torch_version": "2.5.1+cpu",
+    "device": "cpu",
+    "epochs": 50,
+    "batch_size": 512,
+    "learning_rate": 0.001,
+    "optimizer": "Adam",
+    "dataset": "Synthetic-NeRF"
+}

@@ -1,0 +1,6 @@
+Metric,Value
+Epoch,100.0
+Train Loss,0.004569
+Validation Loss,0.004125
+Train PSNR,23.5361
+Validation PSNR,23.9288

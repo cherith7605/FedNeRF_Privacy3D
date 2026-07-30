@@ -75,3 +75,54 @@ class RaySampler:
             )
 
         return sample_points, t_values
+    def compute_points(
+        self,
+        ray_origins: torch.Tensor,
+        ray_directions: torch.Tensor,
+        depth_values: torch.Tensor,
+    ):
+        """
+        Compute 3D sample points from ray origins, ray directions,
+        and arbitrary depth values.
+
+        Parameters
+        ----------
+        ray_origins : (N, 3) or (H, W, 3)
+
+        ray_directions : (N, 3) or (H, W, 3)
+
+        depth_values : (N, S) or (S,)
+
+        Returns
+        -------
+        sample_points
+        """
+
+        if ray_origins.dim() == 3:
+
+            sample_points = (
+                ray_origins[..., None, :]
+                + ray_directions[..., None, :]
+                * depth_values[..., :, None]
+            )
+
+        elif ray_origins.dim() == 2:
+
+            if depth_values.dim() == 1:
+                depth_values = depth_values.unsqueeze(0).expand(
+                    ray_origins.shape[0],
+                    -1,
+                )
+
+            sample_points = (
+                ray_origins[:, None, :]
+                + ray_directions[:, None, :]
+                * depth_values[..., None]
+            )
+
+        else:
+            raise ValueError(
+                f"Unsupported ray shape: {ray_origins.shape}"
+            )
+
+        return sample_points

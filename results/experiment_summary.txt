@@ -1,0 +1,20 @@
+
+============================================================
+FedNeRF-Privacy3D Experiment Summary
+============================================================
+
+Total Epochs          : 100
+
+Final Train Loss      : 0.004569
+
+Final Validation Loss : 0.004125
+
+Final Train PSNR      : 23.5361
+
+Final Validation PSNR : 23.9288
+
+Best Validation Loss  : 0.004105
+
+Best Validation PSNR  : 23.9667
+
+============================================================

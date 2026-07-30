@@ -47,20 +47,27 @@ FedNeRF_Privacy3D/
 
 ## Current Progress
 
-- [ ] Module 1 – Environment Setup
-- [ ] Module 2 – Dataset Management
-- [ ] Module 3 – Dataset Loader
-- [ ] Module 4 – Camera Mathematics
-- [ ] Module 5 – Ray Generation
-- [ ] Module 6 – Positional Encoding
-- [ ] Module 7 – Hybrid Tiny-NeRF
-- [ ] Module 8 – Local Training
-- [ ] Module 9 – Federated Learning
-- [ ] Module 10 – Privacy Module
-- [ ] Module 11 – Global Reconstruction
-- [ ] Module 12 – Evaluation
-- [ ] Module 13 – Experiments
-- [ ] Module 14 – Final Demonstration
+- [x] Module 1 – Environment Setup
+- [x] Module 2 – Dataset Management
+- [x] Module 3 – Dataset Loader
+- [x] Module 4 – Camera Mathematics
+- [x] Module 5 – Ray Generation
+- [x] Module 6 – Positional Encoding
+- [x] Module 7 – Hybrid Tiny-NeRF
+- [x] Module 8 – Local Training
+- [x] Module 9 – Federated Learning
+- [x] Module 10 – Privacy Module
+- [x] Module 11 – Global Reconstruction
+- [x] Module 12 – Evaluation
+- [x] Module 13 – Experiments
+- [x] Module 14 – Final Demonstration
+
+## Paper / Submission Readiness
+
+- IEEE paper template: [paper/ieee_paper_template.tex](paper/ieee_paper_template.tex)
+- GPU-friendly entry point: [src/core/gpu_ready_train.py](src/core/gpu_ready_train.py)
+- Lightweight run command:
+  - `f:/Major_Project/FedNeRF_Privacy3D/.venv/Scripts/python.exe run_experiment.py`
 
 ---
 

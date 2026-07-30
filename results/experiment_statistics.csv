@@ -1,0 +1,10 @@
+Statistic,Value
+Total Epochs,100.0
+Best Training Loss,0.004518
+Best Validation Loss,0.004105
+Best Training PSNR,23.5834
+Best Validation PSNR,23.9667
+Average Training Loss,0.005614
+Average Validation Loss,0.005136
+Average Training PSNR,22.8673
+Average Validation PSNR,23.1316

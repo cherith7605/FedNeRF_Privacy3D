@@ -1,0 +1,7 @@
+Metric,Value
+Total Parameters,460804
+Trainable Parameters,460804
+Checkpoint Size (MB),1.76
+PyTorch Version,2.5.1+cpu
+Python Version,3.11.9
+Device,CPU

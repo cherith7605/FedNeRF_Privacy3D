@@ -18,12 +18,20 @@ venv/
 *.pt
 
 # Outputs
-outputs/
+outputs/*
+!outputs/results/
+!outputs/results/**
 logs/
 runs/
 checkpoints/
 saved_models/
-results/
+results/*
+!results/
+!results/*.csv
+!results/*.tex
+!results/*.txt
+!results/*.json
+!results/*.md
 
 # OS
 .DS_Store

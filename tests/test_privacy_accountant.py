@@ -1,27 +1,11 @@
-"""
-test_privacy_accountant.py
-"""
+"""Regression tests for the privacy accounting utilities."""
 
-from src.privacy.privacy_accountant import (
-    PrivacyAccountant,
-)
+from src.privacy.privacy_accountant import PrivacyAccountant
 
-print("=" * 60)
-print("Privacy Accountant Test")
-print("=" * 60)
 
-accountant = PrivacyAccountant()
+def test_privacy_accountant_generates_report():
+    accountant = PrivacyAccountant()
+    report_path = accountant.generate_report(steps=1000)
 
-report = accountant.generate_report(
-    steps=1000,
-)
-
-print()
-
-print("Privacy Report Generated")
-
-print(report)
-
-print()
-
-print("=" * 60)
+    assert report_path.exists()
+    assert "Estimated Epsilon" in report_path.read_text()

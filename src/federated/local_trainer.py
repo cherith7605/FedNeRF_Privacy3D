@@ -45,6 +45,8 @@ class LocalTrainer:
             device=DEVICE,
         )
 
+        self.client_id = 0
+
         self.last_train_loss = 0.0
         self.last_train_psnr = 0.0
 
@@ -57,7 +59,7 @@ class LocalTrainer:
         """
 
         return [
-            parameter.detach().cpu().numpy()
+            parameter.detach().cpu().numpy().astype("float32")
             for parameter in self.trainer.model.parameters()
         ]
 
@@ -73,8 +75,11 @@ class LocalTrainer:
         keys = list(state_dict.keys())
 
         for key, value in zip(keys, parameters):
-
-            state_dict[key] = torch.tensor(value)
+            state_dict[key] = torch.tensor(
+                value,
+                dtype=torch.float32,
+                device=self.trainer.model.parameters().__next__().device,
+            )
 
         model.load_state_dict(state_dict)
 

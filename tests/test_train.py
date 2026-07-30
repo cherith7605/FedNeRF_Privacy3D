@@ -1,7 +1,7 @@
 from src.core.train import train_model
 
 trainer = train_model(
-    epochs=100,
+    epochs=2,
     batch_size=2048,
     batches_per_image=8,
 )

@@ -12,6 +12,7 @@ from src.config import (
     MAX_GRAD_NORM,
     NOISE_MULTIPLIER,
     DELTA,
+    RESULTS_PATH,
 )
 
 class PrivacyAccountant:
@@ -75,14 +76,12 @@ class PrivacyAccountant:
             "=" * 60,
         ]
 
-        Path("results").mkdir(
+        RESULTS_PATH.mkdir(
             parents=True,
             exist_ok=True,
         )
 
-        output_path = Path(
-            "results/privacy_report.txt"
-        )
+        output_path = RESULTS_PATH / "privacy_report.txt"
 
         with open(output_path, "w") as file:
             file.write("\n".join(report))

@@ -24,10 +24,13 @@ from src.config import (
     NOISE_MULTIPLIER,
     FEDERATED_ALGORITHM,
     FEDPROX_MU,
-    ENABLE_DIFFERENTIAL_PRIVACY
+    ENABLE_DIFFERENTIAL_PRIVACY,
+    ENABLE_HIERARCHICAL_SAMPLING,
+    NUM_FINE_SAMPLES,
 )
 
 from src.data.sampler import RaySampler
+from src.rendering.hierarchical_sampling import sample_pdf
 
 from src.core.losses import (
     NeRFLoss,

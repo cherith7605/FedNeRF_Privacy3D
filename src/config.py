@@ -91,6 +91,16 @@ ENABLE_STRATIFIED_SAMPLING = True
 
 PERTURB_SAMPLING = True
 
+
+# ----------------------------------------------------------
+# V2: Hierarchical Importance Sampling
+# ----------------------------------------------------------
+
+ENABLE_HIERARCHICAL_SAMPLING = True
+
+NUM_FINE_SAMPLES = 64
+
+
 # ==========================================================
 # Rendering
 # ==========================================================
@@ -134,13 +144,13 @@ FEDPROX_MU = 0.01
 # Privacy
 # ==========================================================
 
-ENABLE_DIFFERENTIAL_PRIVACY = False
+ENABLE_DIFFERENTIAL_PRIVACY = True
 
 ENABLE_SECURE_AGGREGATION = False
 
 MAX_GRAD_NORM = 1.0
 
-NOISE_MULTIPLIER = 0.05
+NOISE_MULTIPLIER = 1.0
 
 DELTA = 1e-5
 
