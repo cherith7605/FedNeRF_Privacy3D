@@ -42,30 +42,3 @@ FedNeRF_Privacy3D/
 ├── docs/
 └── tests/
 ```
-
----
-
-## Current Progress
-
-- [ ] Module 1 – Environment Setup
-- [ ] Module 2 – Dataset Management
-- [ ] Module 3 – Dataset Loader
-- [ ] Module 4 – Camera Mathematics
-- [ ] Module 5 – Ray Generation
-- [ ] Module 6 – Positional Encoding
-- [ ] Module 7 – Hybrid Tiny-NeRF
-- [ ] Module 8 – Local Training
-- [ ] Module 9 – Federated Learning
-- [ ] Module 10 – Privacy Module
-- [ ] Module 11 – Global Reconstruction
-- [ ] Module 12 – Evaluation
-- [ ] Module 13 – Experiments
-- [ ] Module 14 – Final Demonstration
-
----
-
-## Author
-
-Engineering Final Year Major Project
-
-Open Source Educational Implementation
